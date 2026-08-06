@@ -44,7 +44,7 @@ const PerfumeInfoPage = () => {
 
     const { wishlist } = useSelector((state) => state.perfume);
     const { cart } = useSelector((state) => state.perfume.cartData);
-    const { userData } = useSelector((state) => state.auth);
+    const { userData, isLoggedIn } = useSelector((state) => state.auth);
 
     const isWishlisted = wishlist.some((item) => item?.perfume?._id === perfumeDetails?._id);
 
@@ -64,10 +64,13 @@ const PerfumeInfoPage = () => {
             const response = await addToWishlist(perfumeId);
             dispatch(setWishlist(response?.data?.list));
 
-            showCustomToast("Added to Wishlist ❤️", "Perfume saved for later");
+            showCustomToast("Added to Wishlist ❤️");
         } catch (error) {
-            showErrorToast("Failed to add to wishlist");
-            console.error(error);
+            if (!isLoggedIn) {
+                showErrorToast("please Login to access wishlist resources")
+            } else {
+                showErrorToast("Failed to add to wishlist");
+            }
         }
     };
 
@@ -78,7 +81,6 @@ const PerfumeInfoPage = () => {
             showSuccessToast("Removed from Wishlist");
         } catch (error) {
             showErrorToast("Failed to remove from wishlist");
-            console.error("Error removing from wishlist:", error);
         }
     };
 
@@ -102,16 +104,19 @@ const PerfumeInfoPage = () => {
     };
 
     const addToCartHandler = async (perfumeId) => {
-        const toastId = showLoadingToast("Adding to cart...");
 
         try {
+            
             const response = await addToCart(perfumeId, quantity);
             dispatch(setCartData(response?.data));
 
-            showSuccessToast("Added to cart successfully", toastId);
+            showSuccessToast("Added to cart successfully 🛒");
         } catch (error) {
-            showErrorToast("Failed to add to cart", toastId);
-            console.error("Error adding to cart:", error.response);
+            if (!isLoggedIn) {
+                showErrorToast("Please Login to access cart resources ")
+            } else {
+                showErrorToast("Failed to add to cart");
+            }
         }
     };
 
@@ -345,21 +350,20 @@ const PerfumeInfoPage = () => {
                                 addToCartHandler(perfumeDetails?._id);
                             }}
                             disabled={isInCart || perfumeDetails?.inStock <= 0}
-                            className={`flex-1 flex items-center justify-center gap-2 text-primary-white font-secondary text-sm font-bold py-4 px-6 rounded-xl transition-colors shadow-md ${
-                                perfumeDetails?.inStock <= 0
-                                    ? "bg-red-900 text-white cursor-not-allowed"
-                                    : isInCart
-                                      ? "bg-gray-500 cursor-not-allowed"
-                                      : "bg-green-dark hover:bg-primary-black cursor-pointer"
-                            }`}
+                            className={`flex-1 flex items-center justify-center gap-2 text-primary-white font-secondary text-sm font-bold py-4 px-6 rounded-xl transition-colors shadow-md ${perfumeDetails?.inStock <= 0
+                                ? "bg-red-900 text-white cursor-not-allowed"
+                                : isInCart
+                                    ? "bg-gray-500 cursor-not-allowed"
+                                    : "bg-green-dark hover:bg-primary-black cursor-pointer"
+                                }`}
                         >
                             <FaShoppingBag className="text-xs" />
 
                             {perfumeDetails?.inStock <= 0
                                 ? "Currently Out of Stock"
                                 : isInCart
-                                  ? "Already Added to Shopping Bag"
-                                  : "Add to Shopping Bag"}
+                                    ? "Already Added to Shopping Bag"
+                                    : "Add to Shopping Bag"}
                         </button>
 
                         <button

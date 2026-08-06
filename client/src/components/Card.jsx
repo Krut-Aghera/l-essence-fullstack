@@ -23,6 +23,7 @@ const Card = ({ perfume }) => {
     const [isLoading, setIsLoading] = useState(false);
 
     const { wishlist } = useSelector((state) => state.perfume);
+    const { isLoggedIn } = useSelector((state) => state.auth);
 
     const { cart, appliedCoupon, currentCartState } = useSelector(
         (state) => state.perfume.cartData
@@ -33,16 +34,18 @@ const Card = ({ perfume }) => {
     const isInCart = cart.some((item) => item?.perfume?._id === perfume?._id);
 
     const addToCartHandler = async (perfumeId) => {
-        const toastId = showLoadingToast("Adding to cart...");
-
+        setIsProcessing(true)
         try {
             const response = await addToCart(perfumeId);
             dispatch(setCartData(response?.data));
 
-            showSuccessToast("Added to cart successfully", toastId);
+            showSuccessToast("🛒 Added to cart successfully");
         } catch (error) {
-            showErrorToast("Failed to add to cart", toastId);
-            console.error("Error adding to cart:", error.response);
+            if (!isLoggedIn) {
+                showErrorToast("Please Login to access cart")
+            } else {
+                showErrorToast("Failed to add to cart");
+            }
         } finally {
             setIsProcessing(false);
         }
@@ -56,8 +59,11 @@ const Card = ({ perfume }) => {
 
             showCustomToast("Added to Wishlist ❤️", "Perfume saved for later");
         } catch (error) {
-            showErrorToast("Failed to add to wishlist");
-            console.error(error);
+             if (!isLoggedIn) {
+                showErrorToast("Please Login to access wishlist ")
+            } else {
+                showErrorToast("Failed to add to wishlist");
+            }
         } finally {
             setIsLoading(false);
         }
@@ -97,13 +103,12 @@ const Card = ({ perfume }) => {
                             }
                         }}
                         disabled={isLoading}
-                        className={`absolute top-4 right-4 ${
-                            isLoading
-                                ? "text-gray-400"
-                                : isWishlisted
-                                  ? "text-red-500"
-                                  : "text-white"
-                        }  bg-primary-black/20 cursor-pointer w-8 h-8 rounded-full flex items-center justify-center text-xs transition-all shadow-xs z-10`}
+                        className={`absolute top-4 right-4 ${isLoading
+                            ? "text-gray-400"
+                            : isWishlisted
+                                ? "text-red-500"
+                                : "text-white"
+                            }  bg-primary-black/20 cursor-pointer w-8 h-8 rounded-full flex items-center justify-center text-xs transition-all shadow-xs z-10`}
                     >
                         <FaHeart />
                     </button>
@@ -154,19 +159,18 @@ const Card = ({ perfume }) => {
                                 addToCartHandler(perfume?._id);
                             }}
                             disabled={isProcessing || isInCart || !perfume?.inStock}
-                            className={`text-xs px-3 ml-auto py-1.5 rounded-lg transition-colors font-['Roboto',sans-serif] ${
-                                perfume?.inStock <= 0
-                                    ? "bg-red-900  text-white cursor-not-allowed"
-                                    : isInCart || isProcessing
-                                      ? "bg-gray-400 cursor-not-allowed text-white"
-                                      : "bg-primary-black hover:bg-green-dark text-white"
-                            }`}
+                            className={`text-xs px-3 ml-auto py-1.5 rounded-lg transition-colors font-['Roboto',sans-serif] ${perfume?.inStock <= 0
+                                ? "bg-red-900  text-white cursor-not-allowed"
+                                : isInCart || isProcessing
+                                    ? "bg-gray-400 cursor-not-allowed text-white"
+                                    : "bg-primary-black hover:bg-green-dark text-white"
+                                }`}
                         >
                             {perfume?.inStock <= 0
                                 ? " * Out of stock"
                                 : isInCart
-                                  ? "Already in bag"
-                                  : "Add to Bag"}
+                                    ? "Already in bag"
+                                    : "Add to Bag"}
                         </button>
                     </div>
                 </div>
