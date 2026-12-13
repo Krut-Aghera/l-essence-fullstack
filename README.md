@@ -8,17 +8,15 @@ A modern full-stack e-commerce platform built for showcasing and selling perfume
 
 ## 🚢 Deployment
 
-The application is deployed on **Render** using a monorepo setup.
+The application is deployed on **Voroa** using a monorepo setup.
 
 The Express server serves the React production build, allowing both frontend and backend to be deployed as a single service.
-
-Since project is hosted on **Render's free tier**, the free services automatically spin down after periods of inactivity, the application may take approximately **10–15 seconds** to wake up and fully initialize on the first request.
 
 ---
 
 ## 🌐 Live Demo
 
-🔗 **Live Website:** https://l-essence-fullstack.onrender.com
+🔗 **Live Website:** https://lessence-production.onvoroa.com
 
 ---
 
@@ -91,7 +89,7 @@ The application follows a **monorepo architecture**, where the Express server se
 - Cloudinary (Image Storage & Management)
 - Mailtrap + Nodemailer (Development Email Service)
 - Cashfree Sandbox (Payment Gateway Simulation)
-- Render (Deployment)
+- Voroa (Deployment)
 
 ---
 
